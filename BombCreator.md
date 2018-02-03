@@ -1,7 +1,7 @@
 Twitch Plays command reference
 
 All commands are entered as `!bombcreator <command> <parameters>`.
-* `time <days:<hours:<minutes:<seconds>>>>` - Sets bomb time. Note, if !timemode is on, this setting is ignored.
+* `time <days:><hours:><minutes:><seconds>` - Sets bomb time. Note, if !timemode is on, this setting is ignored.
 * `modules <module count>` - Sets the number of modules present on the bomb.
 * `strikes <strike count>` - Sets the number of strikes present on the bomb.
 * `veto <vanilla module name>` - Sets/Removes the veto on that specific vanilla module.
