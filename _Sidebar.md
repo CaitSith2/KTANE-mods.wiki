@@ -1,1 +1,1 @@
-Bomb Creator
+[Bomb Creator](Bomb Creator)
