@@ -11,19 +11,19 @@ You can change this seed in the settings json.  In doing so, the game will gener
 [/table]
 
 
-[h1]For mod developers[/h1]
-[u]Mod API[/u]
+# For mod developers
+**Mod API**
 The mod exposes a public API that can be used by other mods to interoperate with it.
-The API is exposed through a GameObject named [i]VanillaRuleModifierProperties[/i] that has an [i]IDicionary<string, object>[/i] component. This IDictionary contains keys and values (in this text also called properties) that allow for interoperation with the mod. The full set of keys is described in the table below.
+The API is exposed through a GameObject named _RuleSeedModifierProperties_ that has an _IDicionary<string, object>_ component. This IDictionary contains keys and values (in this text also called properties) that allow for interoperation with the mod. The full set of keys is described in the table below.
 If the GameObject does not exist it means that the Vanilla Rule Modifier mod is not installed.
-Please note that the IDictionary is delcared with a generic value type of [i]object[/i] to allow each property to have their own types. The type of each property is detailed in the properties table. Make sure to cast the values to the right type and to pass objects of the right type when setting properties.
+Please note that the IDictionary is delcared with a generic value type of _object_ to allow each property to have their own types. The type of each property is detailed in the properties table. Make sure to cast the values to the right type and to pass objects of the right type when setting properties.
 Available properties:
-[table]
-[tr][th]Key[/th][th]Type[/th][th]Can Set[/th][th]Description[/th][/tr]
-[tr][td]RuleSeed[/td][td]int[/td][td]True[/td][td]Gets or Sets the rule seed.
-Note: This property can only be written to during setup.[/td][/tr]
-[tr][td]GetRuleManual[/td][td]string[/td][td]False[/td][td]Genenerates the manual for the currently set seed (If not already done) and returns the path to the directory containing that manual.[/td][/tr]
-[tr][td]IsSeedVanilla[/td][td]bool[/td][td]False[/td][td]This is used to determine which rule set generator is in use.[/td][/tr]
+
+|Key|Type|Can Set|Description|
+|RuleSeed|int|True|Gets or Sets the rule seed.
+Note: This property can only be written to during setup.|
+[td]GetRuleManual[/td][td]string[/td][td]False[/td][td]Genenerates the manual for the currently set seed (If not already done) and returns the path to the directory containing that manual.[/td][/tr]
+[td]IsSeedVanilla[/td][td]bool[/td][td]False[/td][td]This is used to determine which rule set generator is in use.[/td][/tr]
 [tr][td]IsSeedModded[/td][td]bool[/td][td]False[/td][td]Vanilla seed numbers are 1, 2, and everything -3 and below.[/td][/tr]
 [/table]
 
