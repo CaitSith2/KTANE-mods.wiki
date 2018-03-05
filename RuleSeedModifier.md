@@ -1,16 +1,3 @@
-Ever wish you could change the rules you play the vanilla modules under?  This mod was inspired by LtHummus's original Unofficial KTaNE manual hack.
-
-The Default seed for this mod is Seed #6502. (Manual included)
-
-You can change this seed in the settings json.  In doing so, the game will generate the manual when you load up the next bomb.  The manauls will appear in the following directory, with a directory named for the seed you specified.
-
-| Platform | Path |
-|:---:|:--- |
-| Windows | %APPDATA%\..\LocalLow\Steel Crate Games\Keep Talking and Nobody Explodes\ModifiedVanillaManuals |
-| Mac | ~/Library/Application Support/com.steelcrategames.keeptalkingandnobodyexplodes/ModifiedVanillaManuals |
-| Linux | ~/.config/unity3d/Steel Crate Games/Keep Talking and Nobody Explodes/ModifiedVanillaManuals/ |
-
-
 # For mod developers
 **Mod API**
 The mod exposes a public API that can be used by other mods to interoperate with it.
@@ -31,10 +18,10 @@ API usage example:
     //Example method that uses the API to set the rule seed.
     public void SetRuleSeed(int seed, bool applyNextBomb)
     {
-        GameObject vanillaRuleModifierAPIGameObject = GameObject.Find("VanillaRuleModifierProperties");
-        if(vanillaRuleModifierAPIGameObject == null) //If the Vanilla Rule Modifer is not installed, return.
+        GameObject ruleSeedModifierAPIGameObject = GameObject.Find("RuleSeedModifierProperties");
+        if(ruleSeedModifierAPIGameObject == null) //If the Rule Seed Modifer is not installed, return.
             return;
-        IDictionary<string, object> vanillaRuleModifierAPI = vanillaRuleModifierAPIGameObject.GetComponent<IDictionary<string, object>>();
+        IDictionary<string, object> ruleSeedModifierAPI = ruleSeedModifierAPIGameObject.GetComponent<IDictionary<string, object>>();
         if(applyNextBomb)
             vanillaRuleModifierAPI["RuleSeed"] = new object[] {seed, true};
         else
