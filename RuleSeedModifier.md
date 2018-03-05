@@ -22,10 +22,9 @@ Available properties:
 |Key|Type|Can Set|Description|
 |RuleSeed|int|True|Gets or Sets the rule seed.
 Note: This property can only be written to during setup.|
-[td]GetRuleManual[/td][td]string[/td][td]False[/td][td]Genenerates the manual for the currently set seed (If not already done) and returns the path to the directory containing that manual.[/td][/tr]
-[td]IsSeedVanilla[/td][td]bool[/td][td]False[/td][td]This is used to determine which rule set generator is in use.[/td][/tr]
-[tr][td]IsSeedModded[/td][td]bool[/td][td]False[/td][td]Vanilla seed numbers are 1, 2, and everything -3 and below.[/td][/tr]
-[/table]
+|GetRuleManual|string|False|Genenerates the manual for the currently set seed (If not already done) and returns the path to the directory containing that manual.|
+|IsSeedVanilla|bool|False|This is used to determine which rule set generator is in use.|
+|IsSeedModded|bool|False|Vanilla seed numbers are 1, 2, and everything -3 and below.|
 
 API usage example:
 
