@@ -1,2 +1,2 @@
-[Bomb Creator](BombCreator)
-[Rule Seed modifier](RuleSeedModifier)
+* [Bomb Creator](BombCreator)
+* [Rule Seed modifier](RuleSeedModifier)
