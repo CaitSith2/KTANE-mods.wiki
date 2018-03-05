@@ -19,11 +19,11 @@ If the GameObject does not exist it means that the Vanilla Rule Modifier mod is 
 Please note that the IDictionary is delcared with a generic value type of _object_ to allow each property to have their own types. The type of each property is detailed in the properties table. Make sure to cast the values to the right type and to pass objects of the right type when setting properties.
 Available properties:
 
-|Key|Type|Can Set|Description|
-|RuleSeed|int|True|Gets or Sets the rule seed. Note: This property can only be written to during setup.|
-|GetRuleManual|string|False|Genenerates the manual for the currently set seed (If not already done) and returns the path to the directory containing that manual.|
-|IsSeedVanilla|bool|False|This is used to determine which rule set generator is in use.|
-|IsSeedModded|bool|False|Vanilla seed numbers are 1, 2, and everything -3 and below.|
+| Key | Type | Can Set | Description |
+| RuleSeed | int | True | Gets or Sets the rule seed. Note: This property can only be written to during setup. |
+| GetRuleManual | string | False | Genenerates the manual for the currently set seed (If not already done) and returns the path to the directory containing that manual. |
+| IsSeedVanilla | bool | False | This is used to determine which rule set generator is in use. |
+| IsSeedModded | bool | False | Vanilla seed numbers are 1, 2, and everything -3 and below. |
 
 API usage example:
 
