@@ -28,20 +28,18 @@ Note: This property can only be written to during setup.[/td][/tr]
 [/table]
 
 API usage example:
-[code]
-//Example method that uses the API to set the rule seed.
-public void SetRuleSeed(int seed, bool applyNextBomb)
-{
-	GameObject vanillaRuleModifierAPIGameObject = GameObject.Find("VanillaRuleModifierProperties");
-	if(vanillaRuleModifierAPIGameObject == null) //If the Vanilla Rule Modifer is not installed, return.
-		return;
-	IDictionary<string, object> vanillaRuleModifierAPI = vanillaRuleModifierAPIGameObject.GetComponent<IDictionary<string, object>>();
-	if(applyNextBomb)
-		vanillaRuleModifierAPI["RuleSeed"] = new object[] {seed, true};
-	else
-		vanillaRuleModifierAPI["RuleSeed"] = seed;
-}
-[/code]
+    //Example method that uses the API to set the rule seed.
+    public void SetRuleSeed(int seed, bool applyNextBomb)
+    {
+        GameObject vanillaRuleModifierAPIGameObject = GameObject.Find("VanillaRuleModifierProperties");
+        if(vanillaRuleModifierAPIGameObject == null) //If the Vanilla Rule Modifer is not installed, return.
+            return;
+        IDictionary<string, object> vanillaRuleModifierAPI = vanillaRuleModifierAPIGameObject.GetComponent<IDictionary<string, object>>();
+        if(applyNextBomb)
+            vanillaRuleModifierAPI["RuleSeed"] = new object[] {seed, true};
+        else
+            vanillaRuleModifierAPI["RuleSeed"] = seed;
+    }
 
 A modded module that wishes to implement the rule generation should use the following abstracted class, and derive a class from it.  The mandatory functions to implement are void CreateRules() and string GetHTMLManual(out string filename).  The module then has to use the above API to get the seed, call InitializeRNG(seed), then CreateRules(). Generating the HTML manual, and writing it to the path is not required within the module itself, but should ideally be done as a courtesy.  Any other text based files and binary based files can be implemented within GetTextFiles and GetBinaryFiles. These are files that the HTML might refer to, like svg, javascript, images, css, fonts, etc...
 
