@@ -20,8 +20,7 @@ Please note that the IDictionary is delcared with a generic value type of _objec
 Available properties:
 
 |Key|Type|Can Set|Description|
-|RuleSeed|int|True|Gets or Sets the rule seed.
-Note: This property can only be written to during setup.|
+|RuleSeed|int|True|Gets or Sets the rule seed. Note: This property can only be written to during setup.|
 |GetRuleManual|string|False|Genenerates the manual for the currently set seed (If not already done) and returns the path to the directory containing that manual.|
 |IsSeedVanilla|bool|False|This is used to determine which rule set generator is in use.|
 |IsSeedModded|bool|False|Vanilla seed numbers are 1, 2, and everything -3 and below.|
