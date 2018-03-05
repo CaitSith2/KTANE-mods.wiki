@@ -28,6 +28,7 @@ Note: This property can only be written to during setup.[/td][/tr]
 [/table]
 
 API usage example:
+
     //Example method that uses the API to set the rule seed.
     public void SetRuleSeed(int seed, bool applyNextBomb)
     {
