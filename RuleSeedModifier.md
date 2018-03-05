@@ -3,12 +3,12 @@ Ever wish you could change the rules you play the vanilla modules under?  This m
 The Default seed for this mod is Seed #6502. (Manual included)
 
 You can change this seed in the settings json.  In doing so, the game will generate the manual when you load up the next bomb.  The manauls will appear in the following directory, with a directory named for the seed you specified.
-[table]
-[tr][td]Platform[/td][td]Path[/td][/tr]
-[tr][td]Windows[/td][td]%APPDATA%\..\LocalLow\Steel Crate Games\Keep Talking and Nobody Explodes\ModifiedVanillaManuals[/td][/tr]
-[tr][td]Mac[/td][td]~/Library/Application Support/com.steelcrategames.keeptalkingandnobodyexplodes/ModifiedVanillaManuals[/td][/tr]
-[tr][td]Linux[/td][td]~/.config/unity3d/Steel Crate Games/Keep Talking and Nobody Explodes/ModifiedVanillaManuals/[/td][/tr]
-[/table]
+
+| Platform | Path |
+|:---:|:--- |
+| Windows | %APPDATA%\..\LocalLow\Steel Crate Games\Keep Talking and Nobody Explodes\ModifiedVanillaManuals |
+| Mac | ~/Library/Application Support/com.steelcrategames.keeptalkingandnobodyexplodes/ModifiedVanillaManuals |
+| Linux | ~/.config/unity3d/Steel Crate Games/Keep Talking and Nobody Explodes/ModifiedVanillaManuals/ |
 
 
 # For mod developers
@@ -20,6 +20,7 @@ Please note that the IDictionary is delcared with a generic value type of _objec
 Available properties:
 
 | Key | Type | Can Set | Description |
+| --- | --- | --- | --- |
 | RuleSeed | int | True | Gets or Sets the rule seed. Note: This property can only be written to during setup. |
 | GetRuleManual | string | False | Genenerates the manual for the currently set seed (If not already done) and returns the path to the directory containing that manual. |
 | IsSeedVanilla | bool | False | This is used to determine which rule set generator is in use. |
