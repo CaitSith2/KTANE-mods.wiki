@@ -28,6 +28,7 @@ API usage example:
             vanillaRuleModifierAPI["RuleSeed"] = seed;
     }
 
+# External Mod Rule Seed Generation
 A modded module that wishes to implement the rule generation should use the following abstracted class, and derive a class from it.  The mandatory functions to implement are void CreateRules(), string GetHTMLManual(out string filename) and string GetModuleType()
 
 CreateRules() should create the full set of rules for whichever seed is specified.
