@@ -1,6 +1,7 @@
 Twitch Plays command reference
 
 All commands are entered as `!bombcreator <command> <parameters>`.
+* `artwork` - Changes the artwork displayed on the back side of bomb creator.
 * `time <days:><hours:><minutes:><seconds>` - Sets bomb time. Note, if !timemode is on, this setting is ignored.
 * `modules <module count>` - Sets the number of modules present on the bomb.
 * `strikes <strike count>` - Sets the number of strikes present on the bomb.
