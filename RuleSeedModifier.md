@@ -32,19 +32,22 @@ API usage example:
 
 ## In the Mod
 A modded module that wishes to implement the rule generation should do the following things.
-* Add the KMRuleSeedable component (script provided below) to the module prefeb.
+* Add the KMRuleSeedable component (script provided below) to the module prefab.
 * Assign it to a field in the script. (Let's call it `RuleSeedable`)
-* Use `RuleSeedable.GenRNG() to obtain the random-number generator
+* Use `RuleSeedable.GenRNG()` to obtain the random-number generator.
 * Generate the rules from that.
 
 ## In the manual
-* Include a reference to `js/ruleseed.js`
-* Declare the functions `setRules(rnd)` and `setDefaultRules(rnd)`
+* Include a reference to `js/ruleseed.js`.
+* Declare the functions `setRules(rnd)` and `setDefaultRules(rnd)`.
 
 Both random-number generators have a `ShuffleFisherYates` method that can be used to shuffle up a list or array.
 
 # KMRuleSeedable.cs
-    	using System;
+
+This file is included here for completeness; it is contained in the ktanemodkit, so you already have a copy.
+
+	using System;
 	using System.Collections;
 	using System.Collections.Generic;
 	using System.Text.RegularExpressions;
@@ -247,6 +250,9 @@ Both random-number generators have a `ShuffleFisherYates` method that can be use
 	}
 
 # js/ruleseed.js
+
+This file is included here for completeness; it is contained in the KtaneContent repository, which the website https://ktane.timwi.de serves.
+
 	class MonoRandom
 	{
 	    // Initializes a new instance of the class using the specified seed value.
