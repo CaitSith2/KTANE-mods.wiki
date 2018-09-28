@@ -29,113 +29,368 @@ API usage example:
     }
 
 # External Mod Rule Seed Generation
-A modded module that wishes to implement the rule generation should use the following abstracted class, and derive a class from it.  The mandatory functions to implement are void CreateRules(), string GetHTMLManual(out string filename) and string GetModuleType()
 
-CreateRules() should create the full set of rules for whichever seed is specified.
+## In the Mod
+A modded module that wishes to implement the rule generation should do the following things.
+* Add the KMRuleSeedable component (script provided below) to the module prefeb.
+* Assign it to a field in the script. (Let's call it `RuleSeedable`)
+* Use `RuleSeedable.GenRNG() to obtain the random-number generator
+* Generate the rules from that.
 
-GetHTMLManual() should return the Full HTML manual specific to the current seed.  Any static fonts/images/css/javascripts/etc... should be implemented into GetTextFiles() and GetBinaryFiles().
+## In the manual
+* Include a reference to `js/ruleseed.js`
+* Declare the functions `setRules(rnd)` and `setDefaultRules(rnd)`
 
-GetModuleType() should return the module type for that specific derived class.
+Both random-number generators have a `ShuffleFisherYates` method that can be used to shuffle up a list or array.
 
-The only other thing you have to do, is retrieve an instance of the derived class using GetInstance(<derived_class_type>), in order to retrieve the rules that currently apply.
+# KMRuleSeedable.cs
+    	using System;
+	using System.Collections;
+	using System.Collections.Generic;
+	using System.Text.RegularExpressions;
+	using UnityEngine;
 
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Reflection;
+	public class KMRuleSeedable : MonoBehaviour
+	{
+	    [SerializeField]
+	    private int _seed = 1;
 
-    namespace Assets.Scripts.RuleGenerator
-    {
-        public abstract class AbstractRuleGenerator
-        {
-            public bool Initialized { get; private set; }
-            public bool RulesGenerated { get; protected set; }
-            public int Seed { get; protected set; }
-            public delegate int RandomNext(int min = 0, int max = int.MaxValue);
-            public delegate double RandomNextDouble();
-            public delegate void RandomNextBytes(byte[] buf);
+	    public MonoRandom GetRNG()
+	    {
+	        if (Application.isEditor)
+	            return new MonoRandom(_seed);
 
-            public RandomNext Next { get; private set; }
-            public RandomNext NextMax { get; private set; }
-            public RandomNext NextMinMax { get; private set; }
-            public RandomNextDouble NextDouble { get; private set; }
-            public RandomNextBytes NextBytes { get; private set; }
+	        GameObject ruleSeedModifierAPIGameObject = GameObject.Find("RuleSeedModifierProperties");
+	        if (ruleSeedModifierAPIGameObject == null) // Rule Seed Modifer is not installed
+	            return new MonoRandom(1);
 
-            private object _random;
-            private Type _rngType = typeof(Random);
-            private static readonly Dictionary<Type, AbstractRuleGenerator> InstanceDictionary = new Dictionary<Type, AbstractRuleGenerator>();
+	        IDictionary<string, object> ruleSeedModifierAPI = ruleSeedModifierAPIGameObject.GetComponent<IDictionary<string, object>>();
+	        if (!ruleSeedModifierAPI.ContainsKey("RuleSeed"))
+	            return new MonoRandom(1);
 
-            public static AbstractRuleGenerator GetInstance<T>() { return GetInstance(typeof(T)); }
-            public static AbstractRuleGenerator GetInstance(Type T)
-            {
-                if (InstanceDictionary.ContainsKey(T))
-                    return InstanceDictionary[T];
+			//Add the module to the list of supported modules if possible.
+		    if (ruleSeedModifierAPI.ContainsKey("AddSupportedModule"))
+		    {
+			    string key;
+			    KMBombModule bombModule = GetComponent<KMBombModule>();
+			    KMNeedyModule needyModule = GetComponent<KMNeedyModule>();
 
-                AbstractRuleGenerator instance = Activator.CreateInstance(T) as AbstractRuleGenerator;
-                if (instance == null) throw new NotSupportedException("Type not derived from AbstractRuleGenerator");
-                instance.InitializeRNG(1);
-                instance.CreateRules();
-                instance.Seed = 1;
-                return instance;
-            }
+			    if (bombModule != null)
+				    key = bombModule.ModuleType;
+			    else if (needyModule != null)
+				    key = needyModule.ModuleType;
+			    else
+				    key = Regex.Replace(gameObject.name, @"\(Clone\)$", "");
 
-            protected AbstractRuleGenerator()
-            {
-                InstanceDictionary[GetType()] = this;
-            }
+			    ruleSeedModifierAPI["AddSupportedModule"] = key;
+		    }
 
-            public void InitializeRNG(int seed, Type rngType = null)
-            {
-                Seed = seed;
-                if (rngType != null)
-                    _rngType = rngType;
+	        return new MonoRandom((ruleSeedModifierAPI["RuleSeed"] as int?) ?? 1);
+	    }
+	}
 
-                var nextMethod = _rngType.GetMethods(BindingFlags.Public | BindingFlags.Instance).FirstOrDefault(m => m.Name.Equals("Next") && m.GetParameters().Length == 0 && m.ReturnType == typeof(int));
-                if (nextMethod == null) throw NotImplemented("int Next()");
+	public class MonoRandom
+	{
+	    /// <summary>Initializes a new instance of the <see cref="T:System.Random" /> class, using a time-dependent default seed value.</summary>
+	    /// <exception cref="T:System.OverflowException">The seed value derived from the system clock is <see cref="F:System.Int32.MinValue" />, which causes an overflow when its absolute value is calculated. </exception>
+	    public MonoRandom() : this(Environment.TickCount)
+	    {
+	    }
 
-                var nextmaxMethod = _rngType.GetMethods(BindingFlags.Public | BindingFlags.Instance).FirstOrDefault(m => m.Name.Equals("Next") && m.GetParameters().Length == 1 && m.GetParameters()[0].ParameterType == typeof(int) && m.ReturnType == typeof(int));
-                if (nextmaxMethod == null) throw NotImplemented("int Next(int max)");
+	    /// <summary>Initializes a new instance of the <see cref="T:System.Random" /> class, using the specified seed value.</summary>
+	    /// <param name="seed">A number used to calculate a starting value for the pseudo-random number sequence. If a negative number is specified, the absolute value of the number is used. </param>
+	    /// <exception cref="T:System.OverflowException">
+	    ///   <paramref name="seed" /> is <see cref="F:System.Int32.MinValue" />, which causes an overflow when its absolute value is calculated. </exception>
+	    public MonoRandom(int seed)
+	    {
+	        Seed = seed;
+	        var num = 161803398 - Math.Abs(seed);
+	        _seedArray[55] = num;
+	        var num2 = 1;
+	        for (var i = 1; i < 55; i++)
+	        {
+	            var num3 = 21 * i % 55;
+	            _seedArray[num3] = num2;
+	            num2 = num - num2;
+	            if (num2 < 0)
+	            {
+	                num2 += int.MaxValue;
+	            }
+	            num = _seedArray[num3];
+	        }
+	        for (var j = 1; j < 5; j++)
+	        {
+	            for (var k = 1; k < 56; k++)
+	            {
+	                _seedArray[k] -= _seedArray[1 + (k + 30) % 55];
+	                if (_seedArray[k] < 0)
+	                {
+	                    _seedArray[k] += int.MaxValue;
+	                }
+	            }
+	        }
+	        _inext = 0;
+	        _inextp = 31;
+	    }
 
-                var nextminmaxMethod = _rngType.GetMethods(BindingFlags.Public | BindingFlags.Instance).FirstOrDefault(m => m.Name.Equals("Next") && m.GetParameters().Length == 2 && m.GetParameters().All(x => x.ParameterType == typeof(int)) && m.ReturnType == typeof(int));
-                if (nextminmaxMethod == null) throw NotImplemented("int Next(int min, int max)");
+	    /// <summary>Returns a random number between 0.0 and 1.0.</summary>
+	    /// <returns>A double-precision floating point number greater than or equal to 0.0, and less than 1.0.</returns>
+	    protected virtual double Sample()
+	    {
+	        if (++_inext >= 56)
+	        {
+	            _inext = 1;
+	        }
+	        if (++_inextp >= 56)
+	        {
+	            _inextp = 1;
+	        }
+	        var num = _seedArray[_inext] - _seedArray[_inextp];
+	        if (num < 0)
+	        {
+	            num += int.MaxValue;
+	        }
+	        _seedArray[_inext] = num;
+	        return (double) num * 4.6566128752457969E-10;
+	    }
 
-                var nextdoubleMethod = _rngType.GetMethods(BindingFlags.Public | BindingFlags.Instance).FirstOrDefault(m => m.Name.Equals("NextDouble") && m.GetParameters().Length == 0 && m.ReturnType == typeof(double));
-                if (nextdoubleMethod == null) throw NotImplemented("double NextDouble()");
+	    public T ShuffleFisherYates<T>(T list) where T : IList
+	    {
+	        // Brings an array into random order using the Fisher-Yates shuffle.
+	        // This is an inplace algorithm, i.e. the input array is modified.
+	        var i = list.Count;
+	        while (i > 1)
+	        {
+	            var index = Next(0, i);
+	            i--;
+	            var value = list[index];
+	            list[index] = list[i];
+	            list[i] = value;
+	        }
+	        return list;
+	    }
 
-                var nextbytesMethod = _rngType.GetMethods(BindingFlags.Public | BindingFlags.Instance).FirstOrDefault(m => m.Name.Equals("NextBytes") && m.GetParameters().Length == 1 && m.GetParameters()[0].ParameterType == typeof(byte[]) && m.ReturnType == typeof(void));
-                if (nextbytesMethod == null) throw NotImplemented("void NextBytes(byte[] buf)");
+	    /// <summary>Returns a nonnegative random number.</summary>
+	    /// <returns>A 32-bit signed integer greater than or equal to zero and less than <see cref="F:System.Int32.MaxValue" />.</returns>
+	    /// <filterpriority>1</filterpriority>
+	    public virtual int Next()
+	    {
+	        return (int) (Sample() * 2147483647.0);
+	    }
 
-                object[] args = { seed };
-                _random = Activator.CreateInstance(_rngType, args);
+	    /// <summary>Returns a nonnegative random number less than the specified maximum.</summary>
+	    /// <returns>A 32-bit signed integer greater than or equal to zero, and less than <paramref name="maxValue" />; that is, the range of return values ordinarily includes zero but not <paramref name="maxValue" />. However, if <paramref name="maxValue" /> equals zero, <paramref name="maxValue" /> is returned.</returns>
+	    /// <param name="maxValue">The exclusive upper bound of the random number to be generated. <paramref name="maxValue" /> must be greater than or equal to zero. </param>
+	    /// <exception cref="T:System.ArgumentOutOfRangeException">
+	    ///   <paramref name="maxValue" /> is less than zero. </exception>
+	    /// <filterpriority>1</filterpriority>
+	    public virtual int Next(int maxValue)
+	    {
+	        if (maxValue < 0)
+	        {
+	            throw new ArgumentOutOfRangeException("maxValue");
+	        }
+	        return (int) (Sample() * (double) maxValue);
+	    }
 
-                Next = (min, max) => (int)nextMethod.Invoke(_random, new object[] { });
-                NextMax = (min, max) => (int)nextmaxMethod.Invoke(_random, new object[] { min });
-                NextMinMax = (min, max) => (int)nextminmaxMethod.Invoke(_random, new object[] { min, max });
-                NextDouble = () => (double)nextdoubleMethod.Invoke(_random, new object[] { });
-                NextBytes = bytes => nextdoubleMethod.Invoke(_random, new object[] { bytes });
-                Initialized = true;
-            }
+	    /// <summary>Returns a random number within a specified range.</summary>
+	    /// <returns>A 32-bit signed integer greater than or equal to <paramref name="minValue" /> and less than <paramref name="maxValue" />; that is, the range of return values includes <paramref name="minValue" /> but not <paramref name="maxValue" />. If <paramref name="minValue" /> equals <paramref name="maxValue" />, <paramref name="minValue" /> is returned.</returns>
+	    /// <param name="minValue">The inclusive lower bound of the random number returned. </param>
+	    /// <param name="maxValue">The exclusive upper bound of the random number returned. <paramref name="maxValue" /> must be greater than or equal to <paramref name="minValue" />. </param>
+	    /// <exception cref="T:System.ArgumentOutOfRangeException">
+	    ///   <paramref name="minValue" /> is greater than <paramref name="maxValue" />. </exception>
+	    /// <filterpriority>1</filterpriority>
+	    public virtual int Next(int minValue, int maxValue)
+	    {
+	        if (minValue > maxValue)
+	        {
+	            throw new ArgumentOutOfRangeException("minValue");
+	        }
+	        var num = (uint) (maxValue - minValue);
+	        if (num <= 1u)
+	        {
+	            return minValue;
+	        }
+	        return (int) ((ulong) ((uint) (Sample() * num)) + (ulong) ((long) minValue));
+	    }
 
-            private NotImplementedException NotImplemented(string typeNotImplemented)
-            {
-                _rngType = typeof(Random);
-                return new NotImplementedException(typeNotImplemented + " not implemented");
-            }
+	    /// <summary>Fills the elements of a specified array of bytes with random numbers.</summary>
+	    /// <param name="buffer">An array of bytes to contain random numbers. </param>
+	    /// <exception cref="T:System.ArgumentNullException">
+	    ///   <paramref name="buffer" /> is null. </exception>
+	    /// <filterpriority>1</filterpriority>
+	    public virtual void NextBytes(byte[] buffer)
+	    {
+	        if (buffer == null)
+	        {
+	            throw new ArgumentNullException("buffer");
+	        }
+	        for (var i = 0; i < buffer.Length; i++)
+	        {
+	            buffer[i] = (byte) (Sample() * 256.0);
+	        }
+	    }
 
-            public abstract string GetModuleType();
-            public abstract string GetHTMLManual(out string filename);
-            public abstract void CreateRules();
+	    /// <summary>Returns a random number between 0.0 and 1.0.</summary>
+	    /// <returns>A double-precision floating point number greater than or equal to 0.0, and less than 1.0.</returns>
+	    /// <filterpriority>1</filterpriority>
+	    public virtual double NextDouble()
+	    {
+	        return Sample();
+	    }
 
-            public virtual string[] GetTextFiles(out string[] textFilePaths)
-            {
-                textFilePaths = new string[0];
-                return new string[0];
-            }
+	    public int Seed { get; private set; }
 
-            public virtual byte[][] GetBinaryFiles(out string[] binaryFilePaths)
-            {
-                binaryFilePaths = new string[0];
-                return new byte[0][];
-            }
-        }
-    }
+	    private int _inext;
+	    private int _inextp;
+	    private readonly int[] _seedArray = new int[56];
+	}
+
+# js/ruleseed.js
+	class MonoRandom
+	{
+	    // Initializes a new instance of the class using the specified seed value.
+	    constructor(seed)
+	    {
+	        this.seed = seed;
+	        this._seedArray = new Array(56);
+	        for (var i = 0; i < 56; i++)
+	            this._seedArray[i] = 0;
+	        var num = ((161803398 - (Math.abs(seed))) | 0);
+	        this._seedArray[55] = num;
+	        var num2 = 1;
+
+	        for (var i = 1; i < 55; i = ((i + 1) | 0))
+	        {
+	            var num3 = ((Math.imul(21, i) % 55) | 0);
+	            this._seedArray[num3] = num2;
+	            num2 = ((num - num2) | 0);
+	            if (num2 < 0)
+	                num2 = ((num2 + 2147483647) | 0);
+	            num = (this._seedArray[num3] | 0);
+	        }
+
+	        for (var j = 1; j < 5; j = ((j + 1) | 0))
+	        {
+	            for (var k = 1; k < 56; k = ((k + 1) | 0))
+	            {
+	                this._seedArray[k] = (((this._seedArray[k] | 0) - (this._seedArray[((1 + ((((k + 30) | 0) % 55) | 0)) | 0)] | 0)) | 0);
+	                if ((this._seedArray[k] | 0) < 0)
+	                    this._seedArray[k] = (((this._seedArray[k] | 0) + 2147483647) | 0);
+	            }
+	        }
+	        this._inext = 0;
+	        this._inextp = 31;
+	    }
+
+	    // Returns a random number between 0.0 and 1.0.
+	    nextDouble(logging)
+	    {
+	        if (((++this._inext) | 0) >= (56 | 0))
+	            this._inext = 1 | 0;
+	        if (((++this._inextp) | 0) >= (56 | 0))
+	            this._inextp = 1 | 0;
+	        var num = ((this._seedArray[this._inext | 0] | 0) - (this._seedArray[this._inextp | 0] | 0)) | 0;
+	        if ((num | 0) < 0)
+	            num = ((num | 0) + 2147483647) | 0;
+	        this._seedArray[this._inext | 0] = num | 0;
+	        var result = +(num * 4.6566128752457969E-10);
+	        if (logging)
+	            console.log(`rnd.nextDouble() = ${result}`);
+	        return result;
+	    }
+
+	    // Returns a non-negative random integer.
+	    nextInt()
+	    {
+	        return ((+this.nextDouble() * 2147483647) | 0);
+	    }
+
+	    // Returns a non-negative random integer less than the specified maximum.
+	    nextMax(maxValue)
+	    {
+	        return ((+this.nextDouble() * +maxValue) | 0);
+	    }
+
+	    // Returns a random integer within the specified range (minValue is inclusive, maxValue is exclusive).
+	    next(minValue, maxValue, logging)
+	    {
+	        var result;
+	        if (maxValue - minValue <= 1)
+	            result = minValue;
+	        else
+	            result = this.nextMax(maxValue - minValue) + minValue;
+	        if (logging)
+	            console.log(`rnd.next(${minValue}, ${maxValue}) = ${result}`);
+	        return result;
+	    }
+
+	    // Brings an array into random order.
+	    // This method is equivalent to doing .OrderBy(x => rnd.NextDouble()) in C#.
+	    // Returns a new array and leaves the original array unmodified.
+	    shuffleArray(arr)
+	    {
+	        var sortArr = new Array(arr.length);
+	        for (var i = 0; i < arr.length; i++)
+	            sortArr[i] = { r: this.nextDouble(), v: arr[i] };
+	        sortArr.sort((a, b) => a.r - b.r);
+	        return sortArr.map(x => x.v);
+	    }
+
+	    // Brings an array into random order using the Fisher-Yates shuffle.
+	    // This is an inplace array, i.e. the input array is modified.
+	    shuffleFisherYates(list)
+	    {
+	        var i = list.length;
+	        while (i > 1)
+	        {
+	            var index = this.next(0, i);
+	            i--;
+	            var value = list[index];
+	            list[index] = list[i];
+	            list[i] = value;
+	        }
+	        return list;
+	    }
+	}
+
+	var presumedModuleName = null;
+
+	function ruleseedInvokeSetRules()
+	{
+	    if (presumedModuleName === null)
+	        presumedModuleName = document.getElementsByClassName('page-header-section-title')[0].innerText;
+
+	    if (/^#(\d+)$/.exec(window.location.hash) && (RegExp.$1 | 0) !== 1)
+	    {
+	        var seed = RegExp.$1 | 0;
+	        document.body.classList.add('ruleseed-active');
+	        Array.from(document.getElementsByClassName('ruleseed-header')).forEach(x => { x.innerText = 'RULE SEED: ' + seed });
+	        Array.from(document.getElementsByClassName('page-header-section-title')).forEach(x => { x.classList.add('ruleseed-seeded'); x.innerText = presumedModuleName + ' — rule seed: ' + seed; });
+	        setRules(new MonoRandom(seed));
+	    }
+	    else
+	    {
+	        document.body.classList.remove('ruleseed-active');
+	        Array.from(document.getElementsByClassName('page-header-section-title')).forEach(x => { x.classList.remove('ruleseed-seeded'); x.innerText = presumedModuleName; });
+	        setDefaultRules(new MonoRandom(1));
+	    }
+	}
+
+	document.addEventListener("DOMContentLoaded", function()
+	{
+	    Array.from(document.getElementsByClassName('section')).forEach(x =>
+	    {
+	        var div = document.createElement('div');
+	        div.className = 'ruleseed-header';
+	        x.insertBefore(div, x.firstChild);
+
+	        div = document.createElement('div');
+	        div.className = 'ruleseed-header';
+	        x.insertBefore(div, null);
+	    });
+	    ruleseedInvokeSetRules();
+	});
+
+	window.onhashchange = ruleseedInvokeSetRules;
+
