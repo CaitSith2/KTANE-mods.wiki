@@ -372,20 +372,24 @@ This file is included here for completeness; it is contained in the KtaneContent
 
 	window.onhashchange = ruleseedInvokeSetRules;
 
-# For mod developers
-**Mod API**
+# For mod developers: Rule Seed Modifier’s API
+
 The mod exposes a public API that can be used by other mods to interoperate with it.
-The API is exposed through a GameObject named _RuleSeedModifierProperties_ that has an _IDicionary<string, object>_ component. This IDictionary contains keys and values (in this text also called properties) that allow for interoperation with the mod. The full set of keys is described in the table below.
-If the GameObject does not exist it means that the Vanilla Rule Modifier mod is not installed.
-Please note that the IDictionary is delcared with a generic value type of _object_ to allow each property to have their own types. The type of each property is detailed in the properties table. Make sure to cast the values to the right type and to pass objects of the right type when setting properties.
-Available properties:
+
+The API is exposed through a GameObject named _RuleSeedModifierProperties_ that has an `IDicionary<string, object>` component. This dictionary contains keys and values (in this text also called _properties_) that allow for interoperation with the mod. The full set of keys is described in the table below.
+
+If the GameObject does not exist, it means that the Rule Seed Modifier mod is not installed.
+
+Please note that the dictionary is declared with a generic value type of _object_ to allow each property to have their own types. The type of each property is detailed in the following table. When setting properties, make sure to set them to values of the correct type. When retrieving properties, cast the values to the right type.
+
+**Available properties:**
 
 | Key | Type | Can Set | Description |
 | --- | --- | --- | --- |
-| RuleSeed | int | True | Gets or Sets the rule seed. Note: This property can only be written to during setup. |
-| GetRuleManual | string | False | Genenerates the manual for the currently set seed (If not already done) and returns the path to the directory containing that manual. |
-| IsSeedVanilla | bool | False | This is used to determine which rule set generator is in use. |
-| IsSeedModded | bool | False | Vanilla seed numbers are 1, 2, and everything -3 and below. |
+| RuleSeed | int | True | Gets or sets the rule seed. Note: This property can only be written to during setup. |
+| GetRuleManual | string | False | Genenerates the manual for the currently set seed (if not already done) and returns the path to the directory containing that manual. |
+| IsSeedVanilla | bool | False | (legacy) Gets a value indicating whether the rule seed is equal to 1. |
+| IsSeedModded | bool | False | (legacy) Gets a value indicating whether the rule seed is not equal to 1. |
 
 API usage example:
 
@@ -393,11 +397,11 @@ API usage example:
     public void SetRuleSeed(int seed, bool applyNextBomb)
     {
         GameObject ruleSeedModifierAPIGameObject = GameObject.Find("RuleSeedModifierProperties");
-        if(ruleSeedModifierAPIGameObject == null) //If the Rule Seed Modifer is not installed, return.
+        if (ruleSeedModifierAPIGameObject == null) //If the Rule Seed Modifer is not installed, return.
             return;
         IDictionary<string, object> ruleSeedModifierAPI = ruleSeedModifierAPIGameObject.GetComponent<IDictionary<string, object>>();
-        if(applyNextBomb)
-            vanillaRuleModifierAPI["RuleSeed"] = new object[] {seed, true};
+        if (applyNextBomb)
+            vanillaRuleModifierAPI["RuleSeed"] = new object[] { seed, true };
         else
             vanillaRuleModifierAPI["RuleSeed"] = seed;
     }
