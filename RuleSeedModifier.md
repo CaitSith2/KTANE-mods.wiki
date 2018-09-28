@@ -2,7 +2,7 @@
 
 A modded module that wishes to implement rule generation should do the following:
 
-## In the Mod
+## In the mod
 * Add the `KMRuleSeedable` component (contained in ktanemodkit, but script also provided below) to the module prefab.
 * Assign it to a field in the script (let's call it `RuleSeedable`).
 * Use `RuleSeedable.GenRNG()` to obtain the random-number generator.
