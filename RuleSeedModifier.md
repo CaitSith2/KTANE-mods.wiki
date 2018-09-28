@@ -9,7 +9,7 @@ A modded module that wishes to implement rule generation should do the following
 * Generate the rules from that.
 
 ## In the manual
-* Include a reference to `js/ruleseed.js`.
+* Include a reference to `js/ruleseed.js` (contained in the KtaneContent repo, and thus available on the website https://ktane.timwi.de, but script also provided below).
 * Declare the functions `setRules(rnd)` and `setDefaultRules(rnd)`.
 * Use the `rnd` variable to generate the same rules in the exact same way you did in the mod so that the two match up exactly.
 
